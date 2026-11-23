@@ -18,3 +18,7 @@ base64 = "0.22"
 thiserror = "1"
 
 [dev-dependencies]
+
+# A8: WASM entropy backend activation (see ref-entropy-source/APPLICATION.md).
+[target.'cfg(all(target_arch = "wasm32", target_os = "unknown"))'.dependencies]
+ref-entropy-source = { default-features = false, path = "../../../organelles/crates/ref-entropy-source", features = ["getrandom-0_2"] }

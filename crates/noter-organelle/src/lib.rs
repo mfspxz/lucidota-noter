@@ -1,6 +1,6 @@
 //! NOTER as an organelle (noter-012).
 //!
-//! The encrypted notes API behind the organelle-host contract, codon `nt`.
+//! The encrypted notes API behind the organelle-host contract, codon `no`.
 //! Every op is a thin dispatch into the tested `noter-ui` command layer;
 //! capability gating, input-schema validation, receipts, and the hash chain
 //! are enforced by the host, not reimplemented here.

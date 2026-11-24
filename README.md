@@ -18,7 +18,7 @@ full pass 2026-10-10, rc=0).
 | noter-ui | noter-007 | Tested command layer for the Tauri shell. |
 | noter-mobile | noter-008 | Offline-first field layer: sealed op queue, quick capture. |
 | noter-redteam | noter-011 | 13-attack battery + `REDTEAM.md` review. |
-| noter-organelle | noter-012 | Organelle-host adapter, codon `nt`. |
+| noter-organelle | noter-012 | Organelle-host adapter, codon `no`. |
 | noter-auditlog | noter-013 | Append-only JSONL security-event log (failed unlocks, rejected envelopes, unknown writers) — REDTEAM.md risk 7 fix, 2026-10-10. |
 
 `tauri-app/` — desktop shell scaffold (kept out of the workspace: sandbox

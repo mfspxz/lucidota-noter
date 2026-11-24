@@ -2,7 +2,7 @@
 name = "noter-organelle"
 version = "0.1.0"
 edition = "2024"
-description = "NOTER as an organelle: the encrypted notes API behind the organelle host contract (codon nt)."
+description = "NOTER as an organelle: the encrypted notes API behind the organelle host contract (codon no)."
 
 [dependencies]
 noter-crypto = { path = "../noter-crypto" }

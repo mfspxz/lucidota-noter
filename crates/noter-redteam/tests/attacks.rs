@@ -414,8 +414,14 @@ fn legal_hex(bytes: &[u8]) -> String {
 fn legal_sign_wsig(json: &str) -> (String, String) {
     let id = DeviceIdentity::generate();
     let sig = id.sign(json.as_bytes());
+    // Real wsign format: the key_id is derived from the signing key (first
+    // 16 hex of SHA-256(pubkey bytes)). A placeholder id is rejected at the
+    // engine's key-id binding (LLX-052) before the layer under attack is
+    // reached — the F-1 fixture defect, second instance.
+    use sha2::Digest;
+    let key_id = legal_hex(&sha2::Sha256::digest(id.public().ed25519)[..8]);
     (
-        format!("wsig1:testkey:{}", legal_hex(&sig)),
+        format!("wsig1:{key_id}:{}", legal_hex(&sig)),
         legal_hex(&id.public().ed25519),
     )
 }

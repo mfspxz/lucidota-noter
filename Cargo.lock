@@ -527,6 +527,7 @@ dependencies = [
  "organelle-manifest",
  "serde",
  "serde_json",
+ "sha2",
  "thiserror 1.0.69",
 ]
 

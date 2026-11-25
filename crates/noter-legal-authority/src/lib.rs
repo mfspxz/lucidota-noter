@@ -497,7 +497,16 @@ mod tests {
         let sig_hex: String = sig.iter().map(|b| format!("{b:02x}")).collect();
         let mut sig_path = path.as_os_str().to_owned();
         sig_path.push(".sig");
-        std::fs::write(&sig_path, format!("wsig1:testkey:{sig_hex}")).unwrap();
+        // Real wsign format: the key_id is derived from the signing key —
+        // first 16 hex of SHA-256(pubkey bytes). A placeholder id is
+        // rejected by the engine's key-id binding (LLX-052); this mirrors
+        // the engine test helper `wsign_key_id` (legallibrary engine u5.rs).
+        use sha2::Digest;
+        let key_id: String = sha2::Sha256::digest(id.public().ed25519)[..8]
+            .iter()
+            .map(|b| format!("{b:02x}"))
+            .collect();
+        std::fs::write(&sig_path, format!("wsig1:{key_id}:{sig_hex}")).unwrap();
         let pk_hex: String = id
             .public()
             .ed25519

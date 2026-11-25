@@ -1,0 +1,14 @@
+[package]
+name = "backup-restore-drill"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+noter-store = { path = "../../crates/noter-store" }
+noter-auditlog = { path = "../../crates/noter-auditlog" }
+noter-crypto = { path = "../../crates/noter-crypto" }
+blake3 = "1"
+sha2 = "0.10"
+hex = "0.4"
+
+[workspace]

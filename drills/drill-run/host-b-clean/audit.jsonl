@@ -1,0 +1,3 @@
+{"ts":1795645406,"kind":"UnlockFailed","detail":"drill: wrong passphrase attempt","seq":0,"prev_hash":"GENESIS","seal":"37a4c78cbdedb0de91fade63a379e41230bd1c1dbdc3e08a14c970dfdfc029b5"}
+{"ts":1795645406,"kind":"UnknownWriter","detail":"drill: unpaired device","seq":1,"prev_hash":"37a4c78cbdedb0de91fade63a379e41230bd1c1dbdc3e08a14c970dfdfc029b5","seal":"cce084a1fb8df52d003ec2ecf4de0673574ef4c18aee7ca883dd35948f77f038"}
+{"ts":1795645406,"kind":"BadFrame","detail":"drill: malformed frame","seq":2,"prev_hash":"cce084a1fb8df52d003ec2ecf4de0673574ef4c18aee7ca883dd35948f77f038","seal":"e3d0174944a2b0aa15106ba28850a224f3d7c0eee451dd71287e9f67b7b64524"}

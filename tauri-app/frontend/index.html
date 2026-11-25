@@ -3,57 +3,360 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>NOTER</title>
+<title>NOTER — PERCYPHON FIELD UNIT</title>
+<!--
+  NOTER notebook surface — OG field-journal canon (Zack's order, 2026-11-24:
+  "I want the notebook to literally be like this in noter. Exact art style.").
+  Canon: ~/workspace/noter/design-canon/og-notebook-canon-2026-11-24.jpg
+         (sha256 10191d47cccd7204300aae817d660aeac77eee801070a467b3db498cea2f5811)
+         ~/workspace/noter/design-canon/og-notebook-entry-full-2026-11-24.jpg
+         (sha256 6aa50c4e87bc4f57dca0426ae00b09cc2853e0dce7291c3a52c98075131bbd09)
+  Style values ported from the OG bundle via the cutecity-rebuild jw- port
+  (~/workspace/cutecity-rebuild/src/site.css, restored 2026-11-24): ink
+  #1c1a16, paper #f6f3ec, window fuchsia #ce2d78, layout mauve
+  rgb(165,113,103), ruled paper 28px with red margin line. Display type is
+  the OG bundle's condensed stack ("Arial Narrow", OG CSS) at black weight.
+  Hero art: assets/field-unit-canon.jpg — the canon illustration itself,
+  cropped from the canon screenshot (box 0,474,945,1282 of the 945x2048
+  original; the NOTER / PERCYPHON FIELD UNIT plaque is part of the art).
+-->
 <style>
-  :root { color-scheme: dark; }
-  body { font-family: system-ui, sans-serif; margin: 0; display: flex; height: 100vh; background: #111; color: #eee; }
-  #sidebar { width: 280px; border-right: 1px solid #333; display: flex; flex-direction: column; }
-  #notes { flex: 1; overflow-y: auto; }
-  .note-item { padding: 10px 12px; border-bottom: 1px solid #222; cursor: pointer; }
-  .note-item:hover { background: #1c1c1c; }
-  #editor { flex: 1; display: flex; flex-direction: column; padding: 16px; }
-  #title { font-size: 1.4em; background: #111; color: #eee; border: none; outline: none; margin-bottom: 8px; }
-  #body { flex: 1; background: #161616; color: #eee; border: 1px solid #333; font-family: monospace; font-size: 14px; padding: 12px; resize: none; }
-  #toolbar { display: flex; gap: 8px; padding: 8px; border-bottom: 1px solid #333; }
-  button { background: #2a2a2a; color: #eee; border: 1px solid #444; padding: 6px 12px; cursor: pointer; }
-  #lock { margin: auto; text-align: center; }
-  #lock input { display: block; margin: 8px auto; padding: 8px; width: 280px; background: #1a1a1a; color: #eee; border: 1px solid #444; }
+  :root {
+    --paper: #f6f3ec;
+    --ink: #1c1a16;
+    --mauve: rgb(165, 113, 103);
+    --fuchsia: #ce2d78;
+    --margin-red: rgba(184, 56, 74, 0.35);
+    --rule: rgba(65, 54, 43, 0.18);
+    --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    --display: "Arial Narrow", "Noto Sans Display Condensed", "Helvetica Neue", Arial, sans-serif;
+    --serif: Georgia, "Times New Roman", serif;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--mauve); color: var(--ink);
+    font-family: var(--serif);
+  }
   .hidden { display: none !important; }
+
+  /* ---------- the municipal window ---------- */
+  .window {
+    max-width: 1060px; margin: 14px auto; background: var(--paper);
+    border: 4px solid var(--ink); box-shadow: 14px 14px 0 rgba(18, 16, 15, 0.75);
+  }
+  .jw-bar {
+    position: sticky; top: 0; z-index: 20; min-height: 46px;
+    display: flex; justify-content: space-between; align-items: stretch;
+    background: var(--ink); color: var(--paper);
+    font: 900 12px / 1.25 var(--mono); letter-spacing: 0.1em;
+  }
+  .jw-bar .bar-title { padding: 9px 14px; align-self: center; }
+  .jw-bar button {
+    padding: 0 20px; background: var(--fuchsia); color: var(--paper);
+    border: 0; border-left: 2px solid var(--paper);
+    font: inherit; font-weight: 950; letter-spacing: 0.1em; cursor: pointer;
+  }
+  .jw-bar button:disabled { cursor: default; }
+  .jw-art { position: relative; overflow: hidden; border-bottom: 3px solid var(--ink); }
+  .jw-art img { width: 100%; height: auto; display: block; }
+
+  /* ---------- ruled paper sheet ---------- */
+  .sheet-band { background: var(--mauve); padding: 22px; }
+  .jw-paper {
+    position: relative; margin: 0; border: 3px solid var(--ink);
+    box-shadow: 9px 9px 0 rgba(18, 16, 15, 0.38);
+    background: repeating-linear-gradient(transparent 0 27px, var(--rule) 28px), var(--paper);
+  }
+  .jw-paper::before {
+    content: ""; position: absolute; top: 0; bottom: 0; left: 48px;
+    border-left: 1px solid var(--margin-red); z-index: 0;
+  }
+  .jw-tabs {
+    position: relative; z-index: 2; display: grid; grid-template-columns: repeat(3, 1fr);
+    border-bottom: 3px solid var(--ink); background: var(--paper);
+  }
+  .jw-tabs button {
+    min-height: 48px; background: var(--paper); color: var(--ink);
+    border: 0; border-right: 2px solid var(--ink); cursor: pointer;
+    font: 950 12px / 1 var(--mono); letter-spacing: 0.08em;
+  }
+  .jw-tabs button:last-child { border-right: 0; }
+  .jw-tabs button.active { background: var(--ink); color: #fff; }
+  .jw-tabs button:disabled { opacity: 0.8; cursor: default; }
+  .jw-entry { position: relative; z-index: 1; padding: 40px 44px 52px 72px; }
+  .jw-entry[hidden] { display: none; }
+  .jw-date { margin: 0 0 20px; font: 900 11px / 1.2 var(--mono); letter-spacing: 0.13em; }
+  .jw-entry h2 {
+    margin: 0 0 26px; font-family: var(--display); font-weight: 900;
+    font-size: clamp(42px, 8.5vw, 80px); line-height: 0.8; letter-spacing: -0.02em;
+    text-transform: uppercase;
+  }
+  .jw-entry > p:not(.jw-date) { max-width: 650px; font: 600 16px / 1.65 var(--serif); margin: 0 0 1em; }
+  .jw-ink-link {
+    margin-top: 14px; padding: 0 0 5px; background: none; border: 0;
+    border-bottom: 3px solid var(--ink); cursor: pointer; color: var(--ink);
+    font: 950 11px / 1 var(--mono); letter-spacing: 0.06em;
+  }
+
+  /* ---------- ticket (unlock + downloads) ---------- */
+  .jw-ticket { margin-top: 20px; border: 3px solid var(--ink); background: var(--paper); }
+  .jw-ticket > div { display: grid; grid-template-columns: 118px 1fr; border-bottom: 2px solid var(--ink); }
+  .jw-ticket span, .jw-ticket b { padding: 11px; font: 900 10px / 1.3 var(--mono); letter-spacing: 0.05em; }
+  .jw-ticket span { border-right: 2px solid var(--ink); }
+  .jw-ticket input {
+    width: 100%; border: 0; background: transparent; color: var(--ink);
+    font: 700 13px / 1.3 var(--mono); padding: 9px 11px; outline: none;
+  }
+  .jw-ticket > button {
+    width: 100%; min-height: 50px; border: 0; border-top: 2px solid var(--ink);
+    background: var(--ink); color: var(--paper);
+    font: 950 11px / 1 var(--mono); letter-spacing: 0.08em; cursor: pointer;
+  }
+  .jw-ticket > button:disabled { opacity: 0.55; cursor: default; }
+  .jw-margin-note { transform: rotate(-1deg); font: italic 700 13px / 1.4 var(--serif); margin-top: 16px; }
+  #lockerr { color: var(--fuchsia); font: 900 11px / 1.3 var(--mono); min-height: 1em; }
+
+  /* ---------- source list ---------- */
+  .jw-source-list { margin: 26px 0 6px; padding: 0; list-style: none; border-top: 2px solid var(--ink); }
+  .jw-source-list li {
+    display: grid; grid-template-columns: 118px 1fr; gap: 10px;
+    padding: 11px 0; border-bottom: 2px solid var(--ink);
+    font: 800 11px / 1.35 var(--mono); overflow-wrap: anywhere;
+  }
+  .jw-source-list span { font-weight: 950; }
+
+  /* ---------- app chrome: toolbar + index ---------- */
+  .jw-toolbar {
+    position: relative; z-index: 1; display: flex; flex-wrap: wrap; gap: 8px;
+    padding: 18px 22px 4px 72px; align-items: center;
+  }
+  .jw-toolbar button {
+    background: var(--paper); color: var(--ink); border: 2px solid var(--ink);
+    padding: 8px 14px; cursor: pointer; font: 950 11px / 1 var(--mono); letter-spacing: 0.06em;
+  }
+  .jw-toolbar button:hover { background: var(--ink); color: var(--paper); }
+  .jw-toolbar input {
+    flex: 1; min-width: 160px; background: #fff; color: var(--ink);
+    border: 2px solid var(--ink); padding: 8px 10px; font: 700 12px / 1 var(--mono); outline: none;
+  }
+  #notes { position: relative; z-index: 1; padding: 10px 22px 6px 72px; }
+  .note-item {
+    padding: 9px 2px; border-bottom: 1px solid var(--rule); cursor: pointer;
+    font: 800 12px / 1.3 var(--mono); letter-spacing: 0.04em; text-transform: uppercase;
+  }
+  .note-item:hover { background: rgba(206, 45, 120, 0.08); }
+  .note-item.open { box-shadow: inset 4px 0 0 var(--fuchsia); padding-left: 8px; }
+  #status {
+    position: relative; z-index: 1; padding: 10px 22px 18px 72px;
+    font: 900 10px / 1.3 var(--mono); letter-spacing: 0.08em; color: var(--ink);
+  }
+
+  /* ---------- editor (write on this page) ---------- */
+  #editor { margin-top: 8px; }
+  #editor label { display: block; font: 900 10px / 1.2 var(--mono); letter-spacing: 0.1em; margin: 14px 0 6px; }
+  #title {
+    width: 100%; background: transparent; border: 0; border-bottom: 3px solid var(--ink);
+    color: var(--ink); font-family: var(--display); font-weight: 900; text-transform: uppercase;
+    font-size: 30px; line-height: 1; padding: 4px 0; outline: none;
+  }
+  #body {
+    width: 100%; min-height: 300px; resize: vertical; color: var(--ink);
+    border: 3px solid var(--ink); padding: 12px 12px 12px 30px;
+    font: 600 15px / 28px var(--serif);
+    background: repeating-linear-gradient(transparent 0 27px, var(--rule) 28px), #fff;
+    outline: none;
+  }
+  .editor-actions { display: flex; gap: 8px; margin-top: 12px; align-items: center; }
+  .editor-actions button {
+    background: var(--ink); color: var(--paper); border: 2px solid var(--ink);
+    padding: 10px 18px; cursor: pointer; font: 950 11px / 1 var(--mono); letter-spacing: 0.06em;
+  }
+  .editor-actions button.ghost { background: var(--paper); color: var(--ink); }
+
+  @media (max-width: 700px) {
+    .window { margin: 0; border-left: 0; border-right: 0; }
+    .sheet-band { padding: 12px; }
+    .jw-entry { padding: 34px 22px 46px 62px; }
+    .jw-toolbar, #notes, #status { padding-left: 62px; }
+  }
 </style>
 </head>
 <body>
-<div id="lock">
-  <h1>NOTER</h1>
-  <input id="dbpath" placeholder="vault path (e.g. ~/notes.db)">
-  <input id="pass" type="password" placeholder="passphrase">
-  <input id="salt" placeholder="salt hex (first run: leave blank to generate)">
-  <button id="unlock">Unlock</button>
-  <p id="lockerr" style="color:#f66"></p>
-</div>
-<div id="app" class="hidden">
-  <div id="sidebar">
-    <div id="toolbar">
-      <button id="new">+ New</button>
-      <button id="sync">Sync</button>
-      <button id="airgap">Airgap</button>
+
+<!-- ============ FRONT / LOCK ============ -->
+<div id="lock" class="window">
+  <div class="jw-bar"><span class="bar-title">CUTE CITY MUNICIPAL WINDOW · RECOVERED FIELD JOURNAL</span><button type="button" disabled>SEALED</button></div>
+  <div class="jw-art"><img src="assets/field-unit-canon.jpg" alt="Ink illustration: the Noter field unit held in two hands, one writing — NOTER, Percyphon Field Unit"></div>
+  <div class="sheet-band">
+  <article class="jw-paper">
+    <nav class="jw-tabs" aria-label="Journal tabs">
+      <button type="button" class="active">ENTRY</button>
+      <button type="button" disabled>DOWNLOADS</button>
+      <button type="button" disabled>SOURCE</button>
+    </nav>
+    <div class="jw-entry">
+      <p class="jw-date">ENTRY 0001 · DATE UNRELIABLE</p>
+      <h2>WHERE THE FUCK<br>COULD THIS CITY BE?</h2>
+      <p>The notebook remembers without reporting me. Fast enough for a bad phone. Useful without a signal. Notes can travel by deliberate routes instead of becoming somebody else’s behavioural exhaust.</p>
+      <div class="jw-ticket">
+        <div><span>VAULT</span><input id="dbpath" placeholder="vault path (e.g. ~/notes.db)"></div>
+        <div><span>PASSPHRASE</span><input id="pass" type="password" placeholder="passphrase"></div>
+        <div><span>SALT HEX</span><input id="salt" placeholder="first run: leave blank to generate"></div>
+        <button id="unlock" type="button">UNLOCK THE NOTEBOOK</button>
+      </div>
+      <p id="lockerr"></p>
+      <p class="jw-margin-note">Sealed local vault. Nothing leaves this page until you carry it.</p>
     </div>
-    <input id="q" placeholder="search…" style="margin:8px;padding:8px;background:#1a1a1a;color:#eee;border:1px solid #444">
+  </article>
+  </div>
+</div>
+
+<!-- ============ APP ============ -->
+<div id="app" class="window hidden">
+  <div class="jw-bar"><span class="bar-title">CUTE CITY MUNICIPAL WINDOW · RECOVERED FIELD JOURNAL</span><button id="relock" type="button">CLOSE ×</button></div>
+  <div class="jw-art"><img src="assets/field-unit-canon.jpg" alt=""></div>
+  <div class="sheet-band">
+  <article class="jw-paper">
+    <div class="jw-toolbar" id="toolbar">
+      <button id="new" type="button">+ NEW</button>
+      <button id="sync" type="button">SYNC</button>
+      <button id="airgap" type="button">AIRGAP</button>
+      <input id="q" placeholder="SEARCH THE JOURNAL…">
+    </div>
     <div id="notes"></div>
-  </div>
-  <div id="editor">
-    <input id="title" placeholder="title">
-    <textarea id="body" placeholder="markdown…"></textarea>
-    <div style="margin-top:8px;display:flex;gap:8px">
-      <button id="save">Save</button>
-      <button id="del">Delete</button>
-      <span id="status" style="margin-left:auto;color:#888"></span>
+    <nav class="jw-tabs" aria-label="Journal tabs">
+      <button type="button" class="active" data-tab="entry">ENTRY</button>
+      <button type="button" data-tab="downloads">DOWNLOADS</button>
+      <button type="button" data-tab="source">SOURCE</button>
+    </nav>
+
+    <div class="jw-entry" data-panel="entry">
+      <p class="jw-date" id="entry-head">ENTRY 0001 · DATE UNRELIABLE</p>
+      <h2 id="entry-title">WHERE THE FUCK<br>COULD THIS CITY BE?</h2>
+      <div id="entry-body">
+        <p>The notebook remembers without reporting me. Fast enough for a bad phone. Useful without a signal. Notes can travel by deliberate routes instead of becoming somebody else’s behavioural exhaust.</p>
+      </div>
+      <button type="button" class="jw-ink-link" id="write-toggle">WRITE ON THIS PAGE →</button>
+      <div id="editor" class="hidden">
+        <label for="title">HEADLINE</label>
+        <input id="title" placeholder="title">
+        <label for="body">THE PAGE (MARKDOWN)</label>
+        <textarea id="body" placeholder="markdown…"></textarea>
+        <div class="editor-actions">
+          <button id="save" type="button">SAVE</button>
+          <button id="del" type="button" class="ghost">DELETE</button>
+        </div>
+      </div>
     </div>
+
+    <div class="jw-entry" data-panel="downloads" hidden>
+      <p class="jw-date">DISTRIBUTION LEDGER · THIS NOTE</p>
+      <h2 id="dl-title">TAKE THE<br>NOTEBOOK.</h2>
+      <div class="jw-ticket">
+        <div><span>NOTE</span><b id="dl-note">ENTRY 0001 — FRONT PAGE</b></div>
+        <div><span>STATUS</span><b id="dl-status">CANON · NO VAULT NOTE OPEN</b></div>
+        <div><span>VERSION</span><b id="dl-version">—</b></div>
+        <div><span>ATTACHMENTS</span><b id="dl-atts">0</b></div>
+        <button id="dl-airgap" type="button" disabled>COPY AIRGAP FRAMES</button>
+      </div>
+      <ul class="jw-source-list" id="dl-attlist"></ul>
+      <p class="jw-margin-note">Notes travel by deliberate routes — airgap frames, copied by hand. Not somebody else’s exhaust.</p>
+    </div>
+
+    <div class="jw-entry" data-panel="source" hidden>
+      <p class="jw-date">NOTE RECORD · LOCAL VAULT</p>
+      <h2>THE CIVIC<br>RECORD.</h2>
+      <ul class="jw-source-list" id="src-list">
+        <li><span>RECORD</span><b>ENTRY 0001 — the journal’s front page</b></li>
+        <li><span>SOURCE</span><b>OG field journal, Cute City Municipal Window</b></li>
+        <li><span>CANON</span><b>design-canon/og-notebook-canon-2026-11-24.jpg · sha256 10191d47…</b></li>
+      </ul>
+    </div>
+
+    <div id="status"></div>
+  </article>
   </div>
 </div>
+
 <script>
-const { invoke } = window.__TAURI__.core;
+const invoke = (window.__TAURI__ && window.__TAURI__.core && window.__TAURI__.core.invoke)
+  || (async () => { throw new Error('Tauri runtime unavailable in this view'); });
+const DEMO = new URLSearchParams(location.search).has('demo');
 let currentId = null;
+let current = null;
 const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmtDate = ms => {
+  if (!ms) return 'DATE UNRELIABLE';
+  const d = new Date(ms);
+  return isNaN(d) ? 'DATE UNRELIABLE' : d.toISOString().slice(0, 10);
+};
+
+/* Entry 0001 — the journal's front page. Text is the canon's own
+   (OG field journal, Entry 0001), not sample data. */
+const ENTRY_0001 = {
+  head: 'ENTRY 0001 · DATE UNRELIABLE',
+  title: 'WHERE THE FUCK\nCOULD THIS CITY BE?',
+  body: 'The notebook remembers without reporting me. Fast enough for a bad phone. Useful without a signal. Notes can travel by deliberate routes instead of becoming somebody else’s behavioural exhaust.'
+};
+
+function renderParagraphs(md) {
+  return String(md || '').split(/\n\s*\n/).map(p => p.trim()).filter(Boolean)
+    .map(p => '<p>' + esc(p).replace(/\n/g, '<br>') + '</p>').join('');
+}
+function showTab(name) {
+  document.querySelectorAll('[data-tab]').forEach(b => b.classList.toggle('active', b.dataset.tab === name));
+  document.querySelectorAll('[data-panel]').forEach(p => { p.hidden = p.dataset.panel !== name; });
+}
+document.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => showTab(b.dataset.tab));
+
+function renderFrontPage() {
+  currentId = null; current = null;
+  $('entry-head').textContent = ENTRY_0001.head;
+  $('entry-title').innerHTML = esc(ENTRY_0001.title).replace(/\n/g, '<br>');
+  $('entry-body').innerHTML = renderParagraphs(ENTRY_0001.body);
+  $('editor').classList.add('hidden');
+  $('title').value = ''; $('body').value = '';
+  $('dl-note').textContent = 'ENTRY 0001 — FRONT PAGE';
+  $('dl-status').textContent = 'CANON · NO VAULT NOTE OPEN';
+  $('dl-version').textContent = '—';
+  $('dl-atts').textContent = '0';
+  $('dl-airgap').disabled = true;
+  $('dl-attlist').innerHTML = '';
+  $('src-list').innerHTML =
+    '<li><span>RECORD</span><b>ENTRY 0001 — the journal’s front page</b></li>' +
+    '<li><span>SOURCE</span><b>OG field journal, Cute City Municipal Window</b></li>' +
+    '<li><span>CANON</span><b>design-canon/og-notebook-canon-2026-11-24.jpg · sha256 10191d47…</b></li>';
+  document.querySelectorAll('.note-item').forEach(d => d.classList.remove('open'));
+  showTab('entry');
+}
+
+function renderNote(n) {
+  current = n; currentId = n.id;
+  const short = String(n.id).slice(0, 8).toUpperCase();
+  $('entry-head').textContent = 'ENTRY ' + short + ' · ' + fmtDate(n.created_ms);
+  $('entry-title').textContent = n.title || '(UNTITLED)';
+  $('entry-body').innerHTML = renderParagraphs(n.body_md);
+  $('title').value = n.title; $('body').value = n.body_md;
+  $('dl-note').textContent = short + ' — ' + (n.title || '(UNTITLED)');
+  $('dl-status').textContent = 'IN VAULT · UPDATED ' + fmtDate(n.updated_ms);
+  $('dl-version').textContent = 'v' + n.version;
+  $('dl-atts').textContent = String((n.attachments || []).length);
+  $('dl-airgap').disabled = false;
+  $('dl-attlist').innerHTML = (n.attachments || []).map(a =>
+    '<li><span>' + esc(a.mime || 'FILE') + '</span><b>' + esc(a.name) + ' · ' + esc(a.size) + ' B</b></li>').join('');
+  const rows = [
+    ['ID', n.id], ['CREATED', fmtDate(n.created_ms)], ['UPDATED', fmtDate(n.updated_ms)],
+    ['VERSION', 'v' + n.version], ['TAGS', (n.tags || []).join(', ') || '—'],
+    ['LINKS', (n.links || []).join(', ') || '—'], ['BACKLINKS', (n.backlinks || []).join(', ') || '—']
+  ];
+  $('src-list').innerHTML = rows.map(r => '<li><span>' + esc(r[0]) + '</span><b>' + esc(r[1]) + '</b></li>').join('');
+  document.querySelectorAll('.note-item').forEach(d => d.classList.toggle('open', d.dataset.id === n.id));
+  showTab('entry');
+}
+
+$('write-toggle').onclick = () => $('editor').classList.toggle('hidden');
+$('relock').onclick = () => { $('app').classList.add('hidden'); $('lock').classList.remove('hidden'); };
 
 $('unlock').onclick = async () => {
   let salt = $('salt').value.trim();
@@ -65,7 +368,7 @@ $('unlock').onclick = async () => {
   try {
     const dev = await invoke('unlock', { dbPath: $('dbpath').value, passphrase: $('pass').value, saltHex: salt });
     $('lock').classList.add('hidden'); $('app').classList.remove('hidden');
-    $('status').textContent = 'device ' + dev;
+    $('status').textContent = 'DEVICE ' + dev;
     refresh();
   } catch (e) { $('lockerr').textContent = e; }
 };
@@ -75,27 +378,32 @@ async function refresh() {
   for (const n of notes) {
     const d = document.createElement('div');
     d.className = 'note-item'; d.textContent = n.title || '(untitled)';
+    d.dataset.id = n.id;
     d.onclick = () => openNote(n.id);
     box.appendChild(d);
   }
+  if (currentId) document.querySelectorAll('.note-item').forEach(d => d.classList.toggle('open', d.dataset.id === currentId));
 }
 async function openNote(id) {
   const n = await invoke('get_note', { id });
-  currentId = n.id; $('title').value = n.title; $('body').value = n.body_md;
+  renderNote(n);
 }
 $('new').onclick = async () => {
   const n = await invoke('create_note', { title: 'Untitled', bodyMd: '', tags: [] });
-  refresh(); openNote(n.id);
+  await refresh(); renderNote(n);
+  $('editor').classList.remove('hidden');
 };
 $('save').onclick = async () => {
   if (!currentId) return;
   await invoke('update_note', { id: currentId, title: $('title').value, bodyMd: $('body').value, tags: [] });
-  $('status').textContent = 'saved'; refresh();
+  $('status').textContent = 'SAVED';
+  await refresh();
+  renderNote(await invoke('get_note', { id: currentId }));
 };
 $('del').onclick = async () => {
   if (!currentId) return;
   await invoke('delete_note', { id: currentId });
-  currentId = null; $('title').value = ''; $('body').value = ''; refresh();
+  renderFrontPage(); refresh();
 };
 let qt;
 $('q').oninput = () => {
@@ -108,17 +416,33 @@ $('q').oninput = () => {
     for (const h of hits) {
       const d = document.createElement('div');
       d.className = 'note-item'; d.textContent = h.title + '  (' + h.score + ')';
+      d.dataset.id = h.id;
       d.onclick = () => openNote(h.id);
       box.appendChild(d);
     }
   }, 250);
 };
-$('airgap').onclick = async () => {
+async function exportAirgap() {
   const frames = await invoke('export_airgap', { sinceMs: 0 });
   await navigator.clipboard.writeText(frames.join('\n'));
-  $('status').textContent = frames.length + ' frames copied — scan/display as QR';
-};
-$('sync').onclick = () => { $('status').textContent = 'mesh sync: use CLI or pair via discovery (see README)'; };
+  $('status').textContent = frames.length + ' FRAMES COPIED — SCAN/DISPLAY AS QR';
+}
+$('airgap').onclick = exportAirgap;
+$('dl-airgap').onclick = exportAirgap;
+$('sync').onclick = () => { $('status').textContent = 'MESH SYNC: USE CLI OR PAIR VIA DISCOVERY (SEE README)'; };
+
+if (DEMO) {
+  /* Design-review mode (?demo): opens the journal at its front page
+     (Entry 0001, canon text) without a vault. No data is fabricated —
+     the index lists only the front entry. */
+  $('lock').classList.add('hidden'); $('app').classList.remove('hidden');
+  const d = document.createElement('div');
+  d.className = 'note-item open'; d.textContent = 'WHERE THE FUCK COULD THIS CITY BE?';
+  d.onclick = () => renderFrontPage();
+  $('notes').appendChild(d);
+  renderFrontPage();
+  $('status').textContent = 'FRONT PAGE · NO VAULT OPEN';
+}
 </script>
 </body>
 </html>

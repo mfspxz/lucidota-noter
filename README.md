@@ -2,8 +2,9 @@
 
 # NOTER — E2EE notes (built 2026-10-07)
 
-Rust workspace, 13 crates, **133 tests green** (`cargo test --workspace`
-full pass 2026-10-10, rc=0).
+Rust workspace, 14 crates, **157 tests green** (`cargo test --workspace`
+full pass 2026-11-27, rc=0; count includes the noter-legal-authority
+plugin crate and the NTX-122 dogfood scenario test).
 
 | Crate | Item | What |
 |---|---|---|

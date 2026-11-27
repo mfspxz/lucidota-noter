@@ -37,3 +37,6 @@
 {"scenario":"ntx122-share-sync","step":"share_grant","status":"ok","detail":"share_note->receive_package roundtrip, note+attachment equal"}
 {"scenario":"ntx122-share-sync","step":"sync_round","status":"ok","detail":"export 1 envelope, import Applied, payload byte-equal on device B"}
 {"scenario":"ntx122-share-sync","step":"revocation","status":"unsupported","detail":"noter-share has no revoke API; delivered SharePackage is a bearer artifact (NTX-122 gate)"}
+{"scenario":"ntx122-share-sync","step":"share_grant","status":"ok","detail":"share_note->receive_package roundtrip, note+attachment equal"}
+{"scenario":"ntx122-share-sync","step":"sync_round","status":"ok","detail":"export 1 envelope, import Applied, payload byte-equal on device B"}
+{"scenario":"ntx122-share-sync","step":"revocation","status":"unsupported","detail":"noter-share has no revoke API; delivered SharePackage is a bearer artifact (NTX-122 gate)"}

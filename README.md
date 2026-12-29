@@ -2,8 +2,9 @@
 
 # NOTER — E2EE notes (built 2026-10-07)
 
-Rust workspace, 13 crates, **133 tests green** (`cargo test --workspace`
-full pass 2026-10-10, rc=0).
+Rust workspace, 14 current workspace members. Historical report: **133 tests green** (`cargo test --workspace` full pass 2026-10-10, rc=0); this result has not been reproduced on the current public checkout.
+
+Current clean public checkout: `cargo check --offline --locked --workspace --all-targets` exits 101 because the sibling `legallibrary-organelle/engine/Cargo.toml` required by `noter-redteam` and `noter-legal-authority` is unavailable. The `organelles` sibling is also required by the adapters. A complete pinned public dependency setup and current compilation/test results remain unverified; no CI run is claimed.
 
 | Crate | Item | What |
 |---|---|---|
